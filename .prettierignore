@@ -1,0 +1,13 @@
+# Approved baseline documents preserve their original formatting.
+/PRD.md
+/SYSTEM_DESIGN.md
+/DATABASE_DESIGN.md
+/API_DESIGN.md
+
+# Generated files and directories.
+/.next/
+/out/
+/build/
+/coverage/
+/next-env.d.ts
+/package-lock.json
