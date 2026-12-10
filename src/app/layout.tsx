@@ -17,6 +17,23 @@ const inter = localFont({
   weight: "100 900",
 });
 
+const fraunces = localFont({
+  src: [
+    {
+      path: "../../node_modules/@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2",
+      style: "normal",
+      weight: "100 900",
+    },
+    {
+      path: "../../node_modules/@fontsource-variable/fraunces/files/fraunces-latin-wght-italic.woff2",
+      style: "italic",
+      weight: "100 900",
+    },
+  ],
+  variable: "--font-fraunces",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: "Make My Marriage",
   description: "A shared workspace for planning an Indian wedding.",
@@ -24,7 +41,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${manrope.variable} ${inter.variable}`}>
+    <html
+      lang="en"
+      className={`${manrope.variable} ${inter.variable} ${fraunces.variable}`}
+    >
       <body>{children}</body>
     </html>
   );

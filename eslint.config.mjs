@@ -13,11 +13,11 @@ export default defineConfig([
     "next-env.d.ts",
   ]),
   {
-    files: ["**/*.{js,mjs,cjs,jsx,ts,tsx}"],
+    files: ["**/*.{js,mjs,cjs,jsx,ts,tsx,mts}"],
     extends: [js.configs.recommended],
   },
   {
-    files: ["**/*.{ts,tsx}"],
+    files: ["**/*.{ts,tsx,mts}"],
     extends: [tseslint.configs.recommended],
   },
   {
