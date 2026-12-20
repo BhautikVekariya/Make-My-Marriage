@@ -29,9 +29,9 @@ import {
 import { BrandMark } from "@/components/home/icon";
 import { PrimaryNavigation } from "@/components/home/home-interactions";
 import Image from "next/image";
-import Link from "next/link";
+import { HomeActions, type HomeAccount } from "./home-actions";
 
-export function HomePage() {
+export function HomePage({ account }: { account: HomeAccount }) {
   return (
     <div
       id="top"
@@ -43,7 +43,7 @@ export function HomePage() {
       >
         Skip to content
       </a>
-      <Header />
+      <Header account={account} />
       <main id="main" className="flex-1 scroll-mt-20" tabIndex={-1}>
         <Hero />
         <ProductBenefits />
@@ -61,36 +61,24 @@ export function HomePage() {
   );
 }
 
-function Header() {
+function Header({ account }: { account: HomeAccount }) {
   return (
     <header className="sticky top-0 z-40 bg-ivory border-b border-outline-variant/60">
       <div className="max-w-[1240px] mx-auto px-3 sm:px-gutter-lg lg:px-gutter-xl h-20 flex items-center justify-between gap-2 sm:gap-gutter-md lg:gap-gutter-xl">
         <a
           href="#top"
+          aria-label="Make My Marriage"
           className="inline-flex items-center gap-3 min-w-0 [&>svg]:shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-[8px]"
         >
           <BrandMark size={28} />
-          <span className="font-headline text-title-md text-on-surface tracking-tight sm:whitespace-nowrap">
+          <span className="max-[400px]:sr-only font-headline text-title-md text-on-surface tracking-tight sm:whitespace-nowrap">
             Make My Marriage
           </span>
         </a>
 
         <PrimaryNavigation />
 
-        <div className="flex shrink-0 items-center gap-2 whitespace-nowrap sm:gap-3">
-          <Link
-            href="/login"
-            className="inline-flex min-h-11 items-center rounded-full px-2 text-label-md font-semibold text-primary hover:bg-secondary-container/50 sm:px-4"
-          >
-            Sign in
-          </Link>
-          <Link
-            href="/signup"
-            className="inline-flex min-h-11 items-center rounded-full bg-primary px-3 text-label-md font-semibold text-on-primary hover:bg-primary-hover sm:px-5"
-          >
-            Start planning
-          </Link>
-        </div>
+        <HomeActions account={account} />
       </div>
     </header>
   );

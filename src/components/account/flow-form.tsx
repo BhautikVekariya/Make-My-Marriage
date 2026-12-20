@@ -76,9 +76,11 @@ export type WeddingSettings = {
 
 export function FlowForm({
   flow,
+  homepage = false,
   timeZones,
   settings,
 }: {
+  homepage?: boolean;
   settings?: WeddingSettings;
   timeZones?: string[];
   flow: "signup" | "login" | "wedding" | "logout";
@@ -95,18 +97,18 @@ export function FlowForm({
     const channel = new BroadcastChannel(sessionChannel);
     sessionUpdates.current = channel;
     channel.onmessage = ({ data }) => {
-      if (data === "logout") window.location.replace("/login");
+      if (data === "logout") window.location.replace(homepage ? "/" : "/login");
     };
     return () => {
       sessionUpdates.current = null;
       channel.close();
     };
-  }, [logout]);
+  }, [logout, homepage]);
   const buttonLabel = {
     signup: "Create account",
     login: "Log in",
     wedding: settings ? "Save and continue" : "Create wedding",
-    logout: "Log out",
+    logout: homepage ? "Sign out" : "Log out",
   }[flow];
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -150,7 +152,7 @@ export function FlowForm({
         },
       );
       const result = await response.json();
-      if (!response.ok) {
+      if (!response.ok && !(logout && response.status === 401)) {
         setMessage(result.error?.message ?? "Please try again.");
         return;
       }

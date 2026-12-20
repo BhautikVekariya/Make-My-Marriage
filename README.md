@@ -2,7 +2,7 @@
 
 Make My Marriage is a shared workspace for couples and families planning an Indian wedding. V1 centers each workspace on one wedding. Admins and Managers plan together, Admins manage wedding membership, and guests use secure links without creating accounts.
 
-The public homepage introduces the product and previews a sample wedding workspace, family collaboration, guest access, and wedding website themes. Its demo uses static sample data. The planned product includes events, tasks, guest lists, email and WhatsApp invitation sharing, RSVPs, expenses, vendors, a public wedding website, private photo sharing and guest uploads, and YouTube livestream embeds.
+The public homepage introduces the product and previews a sample wedding workspace, family collaboration, guest access, and wedding website themes. Its demo uses static sample data. Signed-out visitors see Sign in and Start planning. Signed-in visitors see Complete setup until they join a wedding, then Dashboard. The initials menu shows account details, the relevant links, Wedding Settings for members, and Sign out. Signing out in another tab leaves the homepage public. The planned product includes events, tasks, guest lists, email and WhatsApp invitation sharing, RSVPs, expenses, vendors, a public wedding website, private photo sharing and guest uploads, and YouTube livestream embeds.
 
 ## Local development
 
@@ -61,6 +61,7 @@ Use short-lived feature branches off `main` once the initial commit is in place.
 
 ### Current status
 
+- **Homepage navigation.** The server checks the session and wedding membership before rendering the header. Signed-in users can open Dashboard or Complete setup and sign out from the profile menu. Members can also open Wedding Settings. Signing out updates other open tabs. The homepage checks for expired sessions on focus and every minute while visible for signed-in users.
 - **Accounts and recovery.** Signup, login, logout, current-user lookup and email-based password reset are implemented. Password reset revokes existing sessions.
 - **Wedding setup.** Sign-in opens `/onboarding`. The creator becomes the first Admin. Admins and Managers can update saved details. The wedding API supports `POST`, `GET` and `PATCH` on `/api/wedding`.
 - **Dashboard.** The private `/app` page shows the couple’s names, wedding date, countdown in the wedding time zone, location and membership role. **Edit wedding details** returns to the prefilled setup form. Upcoming events are a placeholder. The public homepage uses sample data.
@@ -83,7 +84,7 @@ Check that a new wedding shows **Create wedding** and a saved wedding shows **Sa
 3. Select **Edit wedding details**. Verify `/onboarding` opens with all seven values prefilled. Change a detail, select **Save and continue** and check that the same dashboard shows the change after a refresh.
 4. Log out and sign back in. Verify the saved setup opens and **Save and continue** returns to the same dashboard.
 
-To check logout across tabs, open onboarding or the workspace in two tabs in the same browser profile. Log out in one tab and confirm the other switches to sign-in without a refresh. Also check that editing a failed login clears the error and that a spaces-only signup name prompts you to enter your name.
+Open the homepage, onboarding and the workspace in separate tabs in the same browser profile. Sign out from the homepage profile menu. Confirm that the homepage shows **Sign in** and **Start planning** and both private tabs switch to sign-in without a manual refresh. Also check that editing a failed login clears the error and that a spaces-only signup name prompts you to enter your name.
 
 ### Next steps
 
