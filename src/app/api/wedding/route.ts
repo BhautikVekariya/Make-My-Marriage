@@ -3,6 +3,8 @@ import {
   createWedding,
   getWeddingContext,
   weddingInput,
+  updateWedding,
+  weddingUpdateInput,
 } from "@/modules/weddings/weddings";
 import { requireUser } from "@/server/auth/sessions";
 import { ApiError, readJson, requireSameOrigin, respond } from "@/server/http";
@@ -15,6 +17,13 @@ export const POST = respond(async (request) => {
     { data: await createWedding(user._id, input) },
     { status: 201 },
   );
+});
+
+export const PATCH = respond(async (request) => {
+  requireSameOrigin(request);
+  const user = await requireUser();
+  const input = await readJson(request, weddingUpdateInput);
+  return NextResponse.json({ data: await updateWedding(user._id, input) });
 });
 
 export const GET = respond(async () => {

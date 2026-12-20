@@ -401,7 +401,8 @@ Required information:
 - Bride name
 - Groom name
 - Wedding date
-- Wedding city/location
+- Wedding city
+- Time zone
 
 Optional:
 

@@ -3,12 +3,10 @@ import { redirect } from "next/navigation";
 import { FlowForm } from "@/components/account/flow-form";
 import { AccountPage } from "@/components/account/account-page";
 import { getUser } from "@/server/auth/sessions";
-import { getWeddingContext } from "@/modules/weddings/weddings";
 
 export default async function LoginPage() {
   const user = await getUser();
-  if (user)
-    redirect((await getWeddingContext(user._id)) ? "/app" : "/onboarding");
+  if (user) redirect("/onboarding");
 
   return (
     <AccountPage

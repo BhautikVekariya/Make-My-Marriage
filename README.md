@@ -32,12 +32,12 @@ Set `MONGODB_TEST_URI` in the shell to run the account and onboarding integratio
 
 ## Architecture and repository layout
 
-The project is a single modular monolith. The installed stack is Next.js App Router, React, TypeScript, Tailwind CSS, and Lucide icons. The account flow uses Node.js REST Route Handlers, Zod, MongoDB with Mongoose, and server-side sessions. Planned integrations include Cloudflare R2, Resend, Google Places, YouTube embeds, and MongoDB-backed email jobs processed by Vercel Cron. Vercel is the planned hosting platform.
+The project is a single modular monolith. The installed stack is Next.js App Router, React, TypeScript, Tailwind CSS, and Lucide icons. The account flow uses Node.js REST Route Handlers, Zod, MongoDB with Mongoose, and server-side sessions. Password recovery uses Resend. Planned integrations include Cloudflare R2, Google Places, YouTube embeds, and MongoDB-backed email jobs processed by Vercel Cron. Vercel is the planned hosting platform.
 
 - `src/app/` contains `page.tsx` for `/`, the root layout, global styles, the favicon, and local font assets.
 - `src/components/home/` contains the homepage sections, navigation, link data, and brand mark.
 - `src/components/account/` contains account, onboarding, and logout forms.
-- `src/app/` also contains the account pages and REST handlers. Signed-in users without a membership go to `/onboarding`. Members go to `/app`. Guest pages are planned at `/invite/[token]` and `/gallery/[token]`.
+- `src/app/` also contains the account pages and REST handlers. Sign-in opens `/onboarding`. Users without a membership create a wedding there. Both names, wedding date, city and time zone (default `Asia/Kolkata`) are required. Wedding title and description are optional. Admins and Managers can edit both names, the wedding date, city, time zone, title and description, then save and continue to `/app`. Guest pages are planned at `/invite/[token]` and `/gallery/[token]`.
 - `src/modules/auth/` and `src/modules/weddings/` contain account and wedding logic and models. `src/server/` provides database access, HTTP helpers, sessions, and authentication guards.
 - Add `src/lib/` and `src/hooks/` for shared utilities and reusable React hooks as needed. Colocate unit tests with their modules and use `tests/integration/` and `tests/e2e/` for cross-boundary tests.
 
@@ -61,7 +61,11 @@ Use short-lived feature branches off `main` once the initial commit is in place.
 
 ### Current status
 
-The public homepage and sample workspace are complete. Testing and review are complete for the account foundation. The account API supports signup, login, logout, and current-user lookup. Signed-in users can create a wedding and retrieve its details through `POST` and `GET` on `/api/wedding`. The creator becomes the first Admin. The private workspace displays the wedding details and membership role. Upcoming events are still a placeholder.
+- **Accounts and recovery.** Signup, login, logout, current-user lookup and email-based password reset are implemented. Password reset revokes existing sessions.
+- **Wedding setup.** Sign-in opens `/onboarding`. The creator becomes the first Admin. Admins and Managers can update saved details. The wedding API supports `POST`, `GET` and `PATCH` on `/api/wedding`.
+- **Dashboard.** The private `/app` page shows the couple’s names, wedding date, countdown in the wedding time zone, location and membership role. **Edit wedding details** returns to the prefilled setup form. Upcoming events are a placeholder. The public homepage uses sample data.
+
+Automated checks use mocked email delivery. Confirm database transactions on a test replica set and verify real delivery separately before release. A full signed-in browser walkthrough with persisted data is still pending.
 
 ### Account foundation follow-up
 
@@ -72,10 +76,21 @@ The public homepage and sample workspace are complete. Testing and review are co
 
 ### Smoke test
 
-To smoke-test the flow, start at `/`, select **Start planning**, create an account and wedding, log out, and log back in to confirm the same workspace opens.
+Check that a new wedding shows **Create wedding** and a saved wedding shows **Save and continue**. Submit spaces in each name and city field and verify that the prompt identifies the field and clears after correction.
+
+1. With a new test account, open `/onboarding`, fill in the wedding details and select **Create wedding**.
+2. Confirm `/app` shows **Your wedding is ready**, both names, the saved date, countdown, location, time zone and any title and description.
+3. Select **Edit wedding details**. Verify `/onboarding` opens with all seven values prefilled. Change a detail, select **Save and continue** and check that the same dashboard shows the change after a refresh.
+4. Log out and sign back in. Verify the saved setup opens and **Save and continue** returns to the same dashboard.
 
 To check logout across tabs, open onboarding or the workspace in two tabs in the same browser profile. Log out in one tab and confirm the other switches to sign-in without a refresh. Also check that editing a failed login clears the error and that a spaces-only signup name prompts you to enter your name.
 
 ### Next steps
 
-Password recovery and member invitations are upcoming. The remaining roadmap covers planning tools, guests and invitations, expenses and vendors, wedding websites, photos, livestream, and production readiness.
+Member invitations are next. The remaining roadmap covers planning tools, guests and invitations, expenses and vendors, wedding websites, photos, livestream, and production readiness.
+
+## Password recovery
+
+From /login, choose **Forgot password?** to open /forgot-password. Set NEXT_PUBLIC_APP_URL to the trusted application origin (HTTPS in production), RESEND_API_KEY to a server-only sending key and EMAIL_FROM to a verified Resend sender. Disable link tracking for recovery emails so the /reset-password URL fragment stays private and intact.
+
+POST /api/auth/forgot-password returns generic confirmation before background delivery. Check server logs for delivery failures. Resend becomes available after 45 seconds. Each ten-minute window allows three requests per normalized email and ten submissions per token at POST /api/auth/reset-password, with separate aggregate limits. Links expire after 30 minutes. A successful reset consumes all outstanding links and revokes all sessions in one MongoDB transaction. Sign in again using the new password.

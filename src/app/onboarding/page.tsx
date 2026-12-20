@@ -1,18 +1,25 @@
+import { WeddingSetup } from "./wedding-setup";
 import { redirect } from "next/navigation";
-import { FlowForm } from "@/components/account/flow-form";
-import { FlowPage } from "@/components/account/flow-page";
 import { getUser } from "@/server/auth/sessions";
 import { getWeddingContext } from "@/modules/weddings/weddings";
 
 export default async function OnboardingPage() {
   const user = await getUser();
   if (!user) redirect("/login");
-  if (await getWeddingContext(user._id)) redirect("/app");
-
+  const context = await getWeddingContext(user._id);
+  if (!context) return <WeddingSetup />;
+  const { wedding } = context;
   return (
-    <FlowPage heading="Set up your wedding">
-      <FlowForm flow="wedding" />
-      <FlowForm flow="logout" />
-    </FlowPage>
+    <WeddingSetup
+      settings={{
+        brideName: wedding.brideName,
+        groomName: wedding.groomName,
+        weddingDate: wedding.weddingDate,
+        city: wedding.location?.city ?? "",
+        timeZone: wedding.timeZone,
+        title: wedding.title ?? "",
+        description: wedding.description ?? "",
+      }}
+    />
   );
 }

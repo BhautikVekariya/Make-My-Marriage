@@ -670,7 +670,7 @@ VALIDATION_ERROR
 
 Authentication required.
 
-Only users without an existing Wedding Membership can use this endpoint.
+Only users without an existing Wedding Membership can use this endpoint. Both names, `weddingDate`, `location.city` and `timeZone` are required. Wedding title and description are optional.
 
 ### Request
 
@@ -790,6 +790,8 @@ Any subset:
 {
   "brideName": "Princi",
   "groomName": "Akshay",
+  "title": "Our wedding",
+  "timeZone": "Asia/Kolkata",
   "description": "Updated welcome message",
   "weddingDate": "2027-02-14",
   "location": {
@@ -797,6 +799,8 @@ Any subset:
   }
 }
 ```
+
+If supplied, `location` must include a nonblank city. An empty title or description clears that field. Omitted fields remain unchanged. A successful update returns `{ "data": { "id": "weddingId" } }`.
 
 Existing wedding slug should remain unchanged when names/date change.
 
